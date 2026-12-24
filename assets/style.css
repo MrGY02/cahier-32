@@ -168,3 +168,23 @@ footer { margin-top: 4rem; text-align: center; }
 }
 .lb-close:hover, .lb-prev:hover, .lb-next:hover, .lb-download:hover { opacity: 1; }
 body.lb-open { overflow: hidden; }
+
+.lb-play {
+  position: absolute;
+  bottom: 0.45rem;
+  left: 0.65rem;
+  background: none;
+  border: 1px solid rgba(243, 238, 230, 0.42);
+  color: #f3eee6;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 0.55rem 0.9rem;
+  min-height: 44px;
+  min-width: 4.8rem;
+  opacity: 0.88;
+}
+.lb-play:hover, .lb-play:focus-visible { opacity: 1; }
+.lb-play:focus-visible { outline: 1px solid #f3eee6; outline-offset: 2px; }

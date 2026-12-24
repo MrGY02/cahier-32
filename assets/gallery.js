@@ -3,8 +3,53 @@
   var box = document.getElementById("lightbox");
   var img = document.getElementById("lightbox-img");
   var dl = document.getElementById("lightbox-download");
+  var playBtn = document.getElementById("lightbox-play");
   var current = 0;
+  var timer = null;
+  var playing = false;
+  var DELAY = 4500;
   if (!box || !photos.length) return;
+
+  function clearTimer() {
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  }
+
+  function syncButton() {
+    if (!playBtn) return;
+    playBtn.textContent = playing ? "Pause" : "Play";
+    playBtn.setAttribute("aria-label", playing ? "Pause slideshow" : "Play slideshow");
+    playBtn.setAttribute("aria-pressed", playing ? "true" : "false");
+  }
+
+  function schedule() {
+    clearTimer();
+    if (!playing || box.hidden) return;
+    timer = setTimeout(function () {
+      timer = null;
+      if (!playing || box.hidden) return;
+      show(current + 1);
+    }, DELAY);
+  }
+
+  function startPlay() {
+    playing = true;
+    syncButton();
+    schedule();
+  }
+
+  function pausePlay() {
+    playing = false;
+    clearTimer();
+    syncButton();
+  }
+
+  function togglePlay() {
+    if (playing) pausePlay();
+    else startPlay();
+  }
 
   function show(i) {
     if (i < 0) i = photos.length - 1;
@@ -15,18 +60,26 @@
     img.alt = p.alt || "";
     dl.href = p.original;
     dl.setAttribute("download", "");
+    var opening = box.hidden;
     box.hidden = false;
     document.body.classList.add("lb-open");
     var next = photos[(i + 1) % photos.length];
     var prev = photos[(i - 1 + photos.length) % photos.length];
     preload(next.web);
     preload(prev.web);
+    if (opening) startPlay();
+    else if (playing) schedule();
   }
+
   function preload(src) {
     var im = new Image();
     im.src = src;
   }
+
   function hide() {
+    clearTimer();
+    playing = false;
+    syncButton();
     box.hidden = true;
     document.body.classList.remove("lb-open");
     img.src = "";
@@ -47,6 +100,12 @@
     e.stopPropagation();
     show(current + 1);
   });
+  if (playBtn) {
+    playBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      togglePlay();
+    });
+  }
   box.addEventListener("click", function (e) {
     if (e.target === box) hide();
   });
@@ -55,6 +114,10 @@
     if (e.key === "Escape") hide();
     if (e.key === "ArrowRight") show(current + 1);
     if (e.key === "ArrowLeft") show(current - 1);
+    if (e.key === " " || e.key === "Spacebar" || e.code === "Space") {
+      e.preventDefault();
+      togglePlay();
+    }
   });
 
   var startX = null;
