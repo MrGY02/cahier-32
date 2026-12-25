@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
   <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
   <title>In loving memory of YEWAH TCHUISSEU Donald Raymond</title>
-  <link rel="stylesheet" href="assets/style.css?v=tabs2">
+  <link rel="stylesheet" href="assets/style.css?v=yt1">
 </head>
 <body>
   <div class="wrap">
@@ -74,6 +74,9 @@
     <section id="videos-view" class="videos-view" role="tabpanel" aria-labelledby="tab-videos" hidden>
       <h2>Videos</h2>
       <div class="video-list" id="video-list"></div>
+      <noscript>
+        <p class="video-label">Please turn on JavaScript to play the videos here, or watch them on YouTube: <a href="https://youtu.be/2zzf53erpyY" target="_blank" rel="noopener">Part 2B on YouTube</a></p>
+      </noscript>
     </section>
     <footer>
       <p class="downloads"><a href="downloads/photographs.zip">Download all photographs</a></p>
@@ -92,7 +95,7 @@
 
   <script type="application/json" id="memorial-videos">
   [
-    {"part":"2B","title":"Viewing and tributes","duration":"32 min","embed":"https://drive.google.com/file/d/1zmgE962miRpsgGtAucFyCD1UR6ni5fK2/preview","open":"https://drive.google.com/file/d/1zmgE962miRpsgGtAucFyCD1UR6ni5fK2/view","openLabel":"Open in Google Drive"}
+    {"part": "2B", "title": "Viewing and tributes", "duration": "32 min", "youtube": "2zzf53erpyY", "embed": "https://www.youtube-nocookie.com/embed/2zzf53erpyY?rel=0&autoplay=1&playsinline=1", "open": "https://youtu.be/2zzf53erpyY", "openLabel": "Watch on YouTube"}
   ]
   </script>
 
@@ -118,18 +121,29 @@
           '<h3>Part ' + esc(v.part) + ' <span class="duration-badge">' + esc(v.duration) + '</span></h3>' +
           '<p class="video-label">' + esc(v.title) + '</p>' +
           '<div class="video-frame">' +
-            '<button type="button" class="video-play" data-embed="' + esc(v.embed) + '" data-title="Part ' + esc(v.part) + ', ' + esc(v.title) + '">Play video</button>' +
+            '<button type="button" class="video-play" data-embed="' + esc(v.embed) + '" data-title="Part ' + esc(v.part) + ', ' + esc(v.title) + '" aria-label="Play Part ' + esc(v.part) + '">' +
+              '<img class="video-poster" src="https://i.ytimg.com/vi/' + esc(v.youtube) + '/maxresdefault.jpg" data-fallback="https://i.ytimg.com/vi/' + esc(v.youtube) + '/hqdefault.jpg" alt="">' +
+              '<span class="video-play-badge" aria-hidden="true"></span>' +
+            '</button>' +
           '</div>' +
-          '<p class="video-links"><a href="' + esc(v.open) + '" target="_blank" rel="noopener">' + esc(v.openLabel || "Open in Google Drive") + '</a></p>' +
+          '<p class="video-links"><a href="' + esc(v.open) + '" target="_blank" rel="noopener">' + esc(v.openLabel || "Watch on YouTube") + '</a></p>' +
         '</article>';
       }).join("");
       list.setAttribute("data-ready", "1");
+      list.querySelectorAll(".video-poster").forEach(function (img) {
+        img.addEventListener("error", function () {
+          var fb = img.getAttribute("data-fallback");
+          if (fb) { img.removeAttribute("data-fallback"); img.src = fb; }
+          else { img.remove(); }
+        });
+      });
       list.querySelectorAll(".video-play").forEach(function (btn) {
         btn.addEventListener("click", function () {
           var frame = document.createElement("iframe");
           frame.src = btn.getAttribute("data-embed");
           frame.title = btn.getAttribute("data-title");
-          frame.setAttribute("allow", "autoplay; fullscreen");
+          frame.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+          frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
           frame.setAttribute("allowfullscreen", "");
           frame.setAttribute("loading", "lazy");
           btn.replaceWith(frame);
